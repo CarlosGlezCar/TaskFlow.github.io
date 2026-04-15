@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Proyectos Kanban</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h2>Gestor Kanban</h2>
+  <div>
+    <button onclick="toggleTheme()">🌙</button>
+    <button onclick="exportData()">Exportar</button>
+    <label class="file-upload">
+  📁 Importar
+  <input type="file" onchange="importData(event)">
+</label>
+    <button onclick="clearData()">Reset</button>
+  </div>
+</header>
+
+<div class="container">
+
+<div class="dashboard">
+  <div class="card">Proyectos: <span id="totalProjects">0</span></div>
+  <div class="card">Pendientes: <span id="pending">0</span></div>
+  <div class="card">Completadas: <span id="done">0</span></div>
+</div>
+
+<h3>Seleccionar Proyecto</h3>
+<select id="projectSelect" onchange="changeProject()"></select>
+
+<h3>Nuevo Proyecto</h3>
+<input id="projectName" placeholder="Nombre del proyecto">
+<button onclick="addProject()">Agregar</button>
+
+<h3>Usuarios</h3>
+<input id="userName" placeholder="Nombre usuario">
+<button onclick="addUser()">Agregar usuario</button>
+<ul id="users"></ul>
+
+<h3>Tareas</h3>
+<input id="taskName" placeholder="Tarea">
+<select id="priority">
+  <option value="alta">Alta</option>
+  <option value="media">Media</option>
+  <option value="baja">Baja</option>
+</select>
+<input type="date" id="date">
+<select id="assigned"></select>
+<button onclick="addTask()">Agregar tarea</button>
+
+<h3>Kanban</h3>
+<div class="columns">
+  <div class="column" ondrop="drop(event,'pendiente')" ondragover="allowDrop(event)">
+    <h4>Pendiente</h4>
+    <div id="pendiente"></div>
+  </div>
+  <div class="column" ondrop="drop(event,'progreso')" ondragover="allowDrop(event)">
+    <h4>En progreso</h4>
+    <div id="progreso"></div>
+  </div>
+  <div class="column" ondrop="drop(event,'terminado')" ondragover="allowDrop(event)">
+    <h4>Terminado</h4>
+    <div id="terminado"></div>
+  </div>
+</div>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

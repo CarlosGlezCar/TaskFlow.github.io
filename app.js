@@ -17,7 +17,6 @@ function addProject() {
 
   if (!name) return alert('Nombre requerido');
 
-  // 🔴 VALIDACIÓN NUEVA
   const exists = data.projects.some(p => p.name.toLowerCase() === name.toLowerCase());
   if (exists) return alert('Ese proyecto ya existe');
 
@@ -31,6 +30,7 @@ function addProject() {
   currentProjectId = newProject.id;
 
   save();
+  document.getElementById('projectName').value = '';
 }
 
 function changeProject() {

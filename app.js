@@ -40,21 +40,47 @@ function changeProject() {
 }
 
 function deleteProject() {
-  if (!currentProjectId) return;
-
-  if (confirm('Eliminar proyecto?')) {
-    data.projects = data.projects.filter(p => p.id !== currentProjectId);
-    currentProjectId = data.projects.length ? data.projects[0].id : null;
-    save();
+  if (!currentProjectId) {
+    alert('No hay proyecto seleccionado');
+    return;
   }
+
+  const project = data.projects.find(p => p.id === currentProjectId);
+
+  if (!confirm(`¿Eliminar el proyecto "${project.name}"?`)) return;
+
+  data.projects = data.projects.filter(p => p.id !== currentProjectId);
+
+  // cambiar al siguiente proyecto si existe
+  if (data.projects.length > 0) {
+    currentProjectId = data.projects[0].id;
+  } else {
+    currentProjectId = null;
+  }
+
+  save();
 }
 
 // ================= USERS =================
 function addUser() {
-  const name = document.getElementById('userName').value;
+  const name = document.getElementById('userName').value.trim();
   if (!name) return alert('Nombre requerido');
 
   data.users.push({ id: Date.now(), name });
+  save();
+}
+
+function deleteUser(id) {
+  if (!confirm('¿Eliminar usuario?')) return;
+
+  data.users = data.users.filter(u => u.id !== id);
+
+  data.projects.forEach(p => {
+    p.tasks.forEach(t => {
+      if (t.assigned == id) t.assigned = '';
+    });
+  });
+
   save();
 }
 
@@ -87,15 +113,12 @@ function editTask(id) {
   const project = data.projects.find(p => p.id === currentProjectId);
   const task = project.tasks.find(t => t.id === id);
 
-  // editar nombre
   const newName = prompt('Editar nombre de la tarea:', task.name);
   if (!newName) return;
 
-  // editar prioridad
   const newPriority = prompt('Editar prioridad (alta, media, baja):', task.priority);
   if (!newPriority) return;
 
-  // editar estado (opcional pro)
   const newStatus = prompt('Estado (pendiente, progreso, terminado):', task.status);
   if (!newStatus) return;
 
@@ -129,45 +152,39 @@ function drop(e, status) {
 // ================= RENDER =================
 function render() {
 
-  // Dashboard global
   const allTasks = data.projects.flatMap(p => p.tasks || []);
 
   document.getElementById('totalProjects').textContent = data.projects.length;
   document.getElementById('pending').textContent = allTasks.filter(t => t.status === 'pendiente').length;
   document.getElementById('done').textContent = allTasks.filter(t => t.status === 'terminado').length;
 
-  // Selector proyectos
   const projectSelect = document.getElementById('projectSelect');
-  if (projectSelect) {
 
-    if (data.projects.length === 0) {
+  if (data.projects.length === 0) {
     currentProjectId = null;
-    }
-
-    projectSelect.innerHTML = '';
-
-    data.projects.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.id;
-      opt.textContent = p.name;
-      projectSelect.appendChild(opt);
-    });
-
-    if (!currentProjectId && data.projects.length) {
-      currentProjectId = data.projects[0].id;
-    }
-
-    if (currentProjectId) {
-      projectSelect.value = currentProjectId;
-    }
   }
 
-  // Limpiar columnas
+  projectSelect.innerHTML = '';
+
+  data.projects.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.name;
+    projectSelect.appendChild(opt);
+  });
+
+  if (!currentProjectId && data.projects.length) {
+    currentProjectId = data.projects[0].id;
+  }
+
+  if (currentProjectId) {
+    projectSelect.value = currentProjectId;
+  }
+
   ['pendiente', 'progreso', 'terminado'].forEach(s => {
     document.getElementById(s).innerHTML = '';
   });
 
-  // Render tareas del proyecto actual
   const project = data.projects.find(p => p.id === currentProjectId);
 
   if (project) {
@@ -178,19 +195,21 @@ function render() {
 
       div.ondragstart = (e) => e.dataTransfer.setData('id', t.id);
 
+      const user = data.users.find(u => u.id == t.assigned);
+      const userName = user ? user.name : '';
+
       div.innerHTML = `
-      ${t.name}<br>
-      ${t.priority}<br>
-      ${t.assigned || ''}
-      <button onclick="editTask(${t.id})">✏️</button>
-      <button onclick="deleteTask(${t.id})">X</button>
+        ${t.name}<br>
+        ${t.priority}<br>
+        ${userName}
+        <button onclick="editTask(${t.id})">✏️</button>
+        <button onclick="deleteTask(${t.id})">X</button>
       `;
 
       document.getElementById(t.status).appendChild(div);
     });
   }
 
-  // Usuarios
   const usersList = document.getElementById('users');
   const assign = document.getElementById('assigned');
 
@@ -199,16 +218,22 @@ function render() {
 
   data.users.forEach(u => {
     const li = document.createElement('li');
-    li.textContent = u.name;
+
+    li.innerHTML = `
+      ${u.name}
+      <button onclick="deleteUser(${u.id})" style="margin-left:10px; background: var(--danger);">X</button>
+    `;
+
     usersList.appendChild(li);
 
     const opt = document.createElement('option');
-    opt.value = u.name;
+    opt.value = u.id;
     opt.textContent = u.name;
     assign.appendChild(opt);
   });
 }
 
+// ================= EXTRAS =================
 function toggleTheme() {
   document.body.classList.toggle('dark');
 }
